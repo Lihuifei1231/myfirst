@@ -1,0 +1,43 @@
+from plyer import notification
+import time
+import argparse
+
+def main(interval_minutes=20, message="起来活动一下，喝点水吧！"):
+    """
+    健康提醒主函数
+    :param interval_minutes: 提醒间隔时间（分钟）
+    :param message: 提醒消息内容
+    """
+    print(f"健康提醒器已启动！每隔 {interval_minutes} 分钟提醒一次。")
+    print("要停止程序，请按 Ctrl + C。")
+
+    try:
+        while True:
+            # 等待指定的分钟数。将分钟转换为秒：time.sleep(秒数)
+            time.sleep(interval_minutes * 60)
+
+            # 弹出桌面通知
+            notification.notify(
+                title="健康提醒",        # 通知标题
+                message=message,        # 通知正文
+                timeout=10,             # 通知显示的时间（秒）
+                app_icon=None,          # 可以指定一个.ico图标路径，None则为默认
+            )
+            # 在控制台也打印一条信息，方便确认
+            print(f"[{time.strftime('%H:%M:%S')}] 已发送提醒: {message}")
+
+    except KeyboardInterrupt:
+        # 当用户按下 Ctrl + C 时，优雅地退出程序
+        print("\n健康提醒器已退出。保持健康！")
+
+if __name__ == "__main__":
+    # 使用 argparse 模块来解析命令行参数，让脚本更灵活
+    parser = argparse.ArgumentParser(description='一个简单的健康提醒工具。')
+    parser.add_argument('-i', '--interval', type=int, default=20, help='提醒间隔时间（分钟），默认20分钟')
+    parser.add_argument('-m', '--message', type=str, default='起来活动一下，喝点水，看看远方！', help='提醒消息内容')
+
+    # 解析用户从命令行输入的参数
+    args = parser.parse_args()
+
+    # 调用主函数，并传入参数
+    main(interval_minutes=args.interval, message=args.message)
